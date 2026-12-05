@@ -1,0 +1,207 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Zombie Survival - Cốt Truyện & Kho Súng</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background: #12121f; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+    #login { position: fixed; inset: 0; background: rgba(0,0,0,0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 30; }
+    #login input { padding: 12px 16px; font-size: 16px; border-radius: 6px; border: none; width: 250px; text-align: center; }
+    #login button { padding: 12px 28px; font-size: 16px; background: #e94560; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    #hud { width: 800px; display: flex; justify-content: space-between; align-items: center; background: #0f3460; padding: 10px 16px; border-radius: 8px 8px 0 0; border: 2px solid #e94560; border-bottom: none; font-weight: bold; font-size: 14px; }
+    .boss-tag { color: #ff4d4d; animation: blink 0.7s infinite; }
+    @keyframes blink { 50% { opacity: 0.2; } }
+    .game-wrap { position: relative; width: 800px; height: 600px; }
+    canvas { background: #2b2d42; border: 2px solid #e94560; cursor: crosshair; transition: background 0.5s; display: block; }
+    #cutscene { position: absolute; inset: 0; background: #090a0f; z-index: 20; display: none; flex-direction: column; align-items: center; justify-content: center; transition: opacity 1.5s ease; }
+    #cut-canvas { background: #11131e; border: 2px solid #e94560; border-radius: 8px; }
+    #cut-sub { position: absolute; bottom: 55px; background: rgba(0,0,0,0.8); padding: 12px 24px; border-radius: 8px; border: 1px solid #e94560; font-size: 17px; font-weight: bold; color: #ffd700; text-align: center; max-width: 720px; }
+    #skip-btn { position: absolute; top: 16px; right: 16px; padding: 8px 16px; background: rgba(255,255,255,0.15); color: white; border: 1px solid #aaa; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    #shop { width: 800px; display: flex; justify-content: space-between; align-items: center; background: #1a1a2e; padding: 8px 16px; border: 2px solid #e94560; border-top: none; border-radius: 0 0 8px 8px; }
+    .w-btn { padding: 6px 12px; border: 1px solid #555; background: #252540; color: #ddd; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: bold; }
+    .w-btn.active { border-color: #00ff88; background: #133b2e; color: #00ff88; }
+    .gold-txt { color: #ffd700; font-weight: bold; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <div id="login">
+    <h2>🧟 ZOMBIE SURVIVAL: ĐẠI DỊCH BÙNG PHÁT 🔫</h2>
+    <input id="pname" placeholder="Nhập tên chiến binh của bạn..." />
+    <button onclick="startIntro()">BẮT ĐẦU HÀNH TRÌNH</button>
+  </div>
+  <div id="hud">
+    <span id="stage-info">Chương 1: Thành Cổ - Màn 1/20</span>
+    <span id="boss-alert" class="boss-tag" style="display:none;">⚠️ ĐẠI BOSS BẮN ĐẠN!</span>
+    <span id="kill-info">Tiêu diệt: 0 / 12</span> &nbsp;|&nbsp; <button class="w-btn" style="background:#ffd700;color:#000;border:none" onclick="toggleShop()">🛒 Cửa Hàng [B]</button>
+  </div>
+  <div id="shop-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:25;justify-content:center;align-items:center"><div style="background:#1a1a2e;border:2px solid #ffd700;border-radius:12px;padding:24px;width:460px;text-align:center;color:white"><h2 style="color:#ffd700;margin-bottom:8px">🛒 CỬA HÀNG VŨ KHÍ & TRANG BỊ</h2><p style="margin-bottom:16px;color:#00ff88">Vàng hiện có: <b id="modal-gold">0</b> 💰</p><div style="display:flex;flex-direction:column;gap:10px;text-align:left"><button class="w-btn" onclick="pickWeapon(2)">🔫 Shotgun 5 Tia — <b>100 Vàng</b> (Bắn chùm cực mạnh)</button><button class="w-btn" onclick="pickWeapon(3)">🔥 Súng Máy AK — <b>250 Vàng</b> (Xả đạn liên thanh)</button><button class="w-btn" onclick="pickWeapon(4)">🎯 Súng Bắn Tỉa — <b>400 Vàng</b> (1 phát 8 sát thương)</button><hr style="border-color:#333;margin:4px 0"><button class="w-btn" onclick="buyItem('medkit')">➕ Mua thêm 1 Túi máu — <b>40 Vàng</b></button><button class="w-btn" onclick="buyItem('maxhp')">❤️ Nâng cấp +25 Máu tối đa — <b>120 Vàng</b></button><button class="w-btn" onclick="buyItem('speed')">👟 Nâng cấp Tốc độ chạy — <b>120 Vàng</b></button></div><button class="w-btn" style="margin-top:18px;background:#e94560;color:white;border:none;padding:10px 24px" onclick="toggleShop()">Đóng Cửa Hàng [B]</button></div></div><div class="game-wrap">
+    <canvas id="game" width="800" height="600"></canvas>
+    <div id="cutscene">
+      <canvas id="cut-canvas" width="800" height="600"></canvas>
+      <div id="cut-sub">Năm 2026, trong một phòng thí nghiệm bí mật...</div>
+      <button id="skip-btn" onclick="finishIntro()">Bỏ qua phim ⏭️</button>
+    </div>
+  </div>
+  <div id="shop">
+    <span class="gold-txt">💰 Vàng: <span id="my-gold">0</span> &nbsp;|&nbsp; <button id="heal-btn" class="w-btn" style="border-color:#ff4d6d;color:#ff4d6d" onclick="useMedkit()">➕ Túi máu [H]: <span id="my-medkits">0</span></button></span>
+    <div style="display:flex; gap:8px;">
+      <button id="w1" class="w-btn active" onclick="pickWeapon(1)">[1] Súng Lục (Miễn phí)</button>
+      <button id="w2" class="w-btn" onclick="pickWeapon(2)">[2] Shotgun 5 Tia (100 💰)</button>
+      <button id="w3" class="w-btn" onclick="pickWeapon(3)">[3] Súng Máy AK (250 💰)</button>
+    </div>
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const CHAPTERS = {
+      1: { name: "Thành Cổ", bg: "#2b2d42" },
+      2: { name: "Lòng Đất", bg: "#231917" },
+      3: { name: "Chiến Trường", bg: "#3b1818" },
+      4: { name: "Hòa Bình", bg: "#1b4332" }
+    };
+    const socket = io(), canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+    let state = { players: {}, bullets: [], enemyBullets: [], zombies: [], medkits: [], walls: [], info: { chapter: 1, stage: 1, kills: 0, target: 10, isBossStage: false } };
+    const keys = {};
+    let mouseAngle = 0, joined = false, mouseDown = false, shake = 0, heroName = 'Chiến Binh', introTimer = null;
+
+    function startIntro() {
+      heroName = document.getElementById('pname').value.trim() || 'Chiến Binh';
+      document.getElementById('login').style.display = 'none';
+      const cutDiv = document.getElementById('cutscene'), cCtx = document.getElementById('cut-canvas').getContext('2d'), sub = document.getElementById('cut-sub');
+      cutDiv.style.display = 'flex'; cutDiv.style.opacity = '1';
+      let frame = 0;
+      const crowd = Array.from({ length: 14 }, (_, i) => ({ x: 250 + i * 35, y: 260 + (i % 3) * 40, speed: 3 + Math.random() * 2 }));
+      const horde = Array.from({ length: 10 }, (_, i) => ({ x: 80 + (i % 3) * 30, y: 240 + (i % 4) * 35 }));
+
+      introTimer = setInterval(() => {
+        frame++;
+        cCtx.clearRect(0, 0, 800, 600);
+        if (frame < 130) {
+          sub.textContent = "👨‍🔬 Một gã Tiến sĩ điên đã tạo ra sinh vật biến dị màu xanh trong phòng thí nghiệm...";
+          cCtx.fillStyle = '#1b263b'; cCtx.fillRect(100, 100, 600, 400);
+          cCtx.strokeStyle = '#00f5d4'; cCtx.lineWidth = 4; cCtx.strokeRect(350, 180, 100, 160);
+          cCtx.fillStyle = 'rgba(0, 245, 212, 0.15)'; cCtx.fillRect(350, 180, 100, 160);
+          cCtx.fillStyle = '#2ecc71'; cCtx.beginPath(); cCtx.arc(400, 260, 26 + Math.sin(frame * 0.2) * 3, 0, Math.PI * 2); cCtx.fill();
+          cCtx.fillStyle = 'red'; cCtx.fillRect(388, 250, 8, 5); cCtx.fillRect(404, 250, 8, 5);
+          cCtx.fillStyle = '#ffffff'; cCtx.beginPath(); cCtx.arc(280, 280, 18, 0, Math.PI * 2); cCtx.fill();
+          cCtx.fillStyle = '#00b4d8'; cCtx.fillRect(270, 272, 20, 6);
+        } else if (frame < 260) {
+          sub.textContent = "💥 LỒNG KÍNH VỠ TAN! Virus Zombie bùng phát, người dân hoảng loạn chạy tán loạn!";
+          cCtx.fillStyle = frame % 10 < 5 ? '#3a0ca3' : '#560bad'; cCtx.fillRect(0, 0, 800, 600);
+          cCtx.fillStyle = 'rgba(46, 204, 113, 0.25)'; cCtx.beginPath(); cCtx.arc(200, 300, (frame - 130) * 4, 0, Math.PI * 2); cCtx.fill();
+          crowd.forEach(p => { p.x += p.speed; cCtx.fillStyle = '#4cc9f0'; cCtx.beginPath(); cCtx.arc(p.x, p.y, 14, 0, Math.PI * 2); cCtx.fill(); });
+          horde.forEach(z => { z.x += 2.6; cCtx.fillStyle = '#2ecc71'; cCtx.beginPath(); cCtx.arc(z.x, z.y, 16, 0, Math.PI * 2); cCtx.fill(); });
+        } else if (frame < 390) {
+          sub.textContent = `🔥 Giữa cơn hỗn loạn, ${heroName} bước ra đầy bản lĩnh với khẩu súng trên tay!`;
+          cCtx.fillStyle = '#14213d'; cCtx.fillRect(0, 0, 800, 600);
+          const heroX = Math.min(400, (frame - 260) * 4);
+          cCtx.fillStyle = 'rgba(255, 215, 0, 0.2)'; cCtx.beginPath(); cCtx.arc(heroX, 300, 48, 0, Math.PI * 2); cCtx.fill();
+          cCtx.fillStyle = '#ff9f1c'; cCtx.fillRect(heroX + 10, 292, 42, 12);
+          cCtx.fillStyle = '#e94560'; cCtx.beginPath(); cCtx.arc(heroX, 300, 24, 0, Math.PI * 2); cCtx.fill();
+          cCtx.fillStyle = 'white'; cCtx.font = 'bold 16px Arial'; cCtx.textAlign = 'center'; cCtx.fillText(heroName, heroX, 260);
+        } else if (frame < 520) {
+          sub.style.display = 'none';
+          cCtx.fillStyle = '#0b0c10'; cCtx.fillRect(0, 0, 800, 600);
+          cCtx.fillStyle = '#00f5d4'; cCtx.font = 'bold 20px Arial'; cCtx.textAlign = 'center'; cCtx.fillText('HƯỚNG DẪN CHIẾN ĐẤU', 400, 150);
+          cCtx.fillStyle = '#ffffff'; cCtx.font = '16px Arial';
+          cCtx.fillText('• Di chuyển: Phím W A S D hoặc 4 Phím Mũi Tên', 400, 195);
+          cCtx.fillText('• Ngắm & Xả đạn: Di chuột và Giữ Chuột Trái', 400, 225);
+          cCtx.fillText('• Đổi / Mua Súng: Phím số, [2], [3] bằng Vàng', 400, 255);
+          cCtx.fillStyle = '#ffd700'; cCtx.font = 'bold 34px Arial'; cCtx.fillText('CHƯƠNG 1: THÀNH CỔ', 400, 360);
+          cCtx.fillStyle = '#e94560'; cCtx.font = 'bold 26px Arial'; cCtx.fillText('— MÀN 1 —', 400, 405);
+        } else {
+          clearInterval(introTimer); cutDiv.style.opacity = '0';
+          setTimeout(() => { cutDiv.style.display = 'none'; joinRealGame(); }, 1400);
+        }
+      }, 30);
+    }
+    function finishIntro() {
+      if (introTimer) clearInterval(introTimer);
+      const cutDiv = document.getElementById('cutscene'); cutDiv.style.opacity = '0';
+      setTimeout(() => { cutDiv.style.display = 'none'; joinRealGame(); }, 400);
+    }
+    function joinRealGame() { if (!joined) { socket.emit('join', heroName); joined = true; } }
+    function pickWeapon(w) { socket.emit('select-weapon', w); } function buyItem(it) { socket.emit("buy-item", it); } function toggleShop() { const m = document.getElementById("shop-modal"); m.style.display = m.style.display === "flex" ? "none" : "flex"; } function useMedkit() { socket.emit("use-medkit"); }
+
+    window.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase(); keys[k] = true;
+      if (k === '1') pickWeapon(1); if (k === '2') pickWeapon(2); if (k === '3') pickWeapon(3); if (k === 'h') useMedkit(); if (k === 'b') toggleShop();
+    });
+    window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+    canvas.addEventListener('mousemove', e => {
+      const me = state.players[socket.id]; if (!me) return;
+      const rect = canvas.getBoundingClientRect();
+      mouseAngle = Math.atan2(e.clientY - rect.top - me.y, e.clientX - rect.left - me.x);
+    });
+    canvas.addEventListener('mousedown', () => { mouseDown = true; });
+    window.addEventListener('mouseup', () => { mouseDown = false; });
+
+    setInterval(() => {
+      if (!joined) return;
+      let dx = 0, dy = 0;
+      if (keys['w'] || keys['arrowup']) dy -= 1; if (keys['s'] || keys['arrowdown']) dy += 1;
+      if (keys['a'] || keys['arrowleft']) dx -= 1; if (keys['d'] || keys['arrowright']) dx += 1;
+      socket.emit('move', { dx, dy, angle: mouseAngle });
+      if (mouseDown) { socket.emit('shoot', mouseAngle); shake = 3; }
+    }, 1000 / 30);
+
+    socket.on('state', s => {
+      state = s;
+      if (s.info) {
+        const ch = CHAPTERS[s.info.chapter] || CHAPTERS[1];
+        document.getElementById('stage-info').textContent = `Chương ${s.info.chapter}: ${ch.name} - Màn ${s.info.stage}/20`;
+        canvas.style.background = ch.bg;
+        document.getElementById('boss-alert').style.display = s.info.isBossStage ? 'inline' : 'none';
+        document.getElementById('kill-info').textContent = s.info.isBossStage ? 'Mục tiêu: Hạ gục BOSS!' : `Tiêu diệt: ${s.info.kills} / ${s.info.target}`;
+      }
+      const me = s.players[socket.id];
+      if (me) {
+        document.getElementById('my-gold').textContent = me.gold; document.getElementById("my-medkits").textContent = me.medkits || 0; document.getElementById("modal-gold").textContent = me.gold;
+        [1, 2, 3].forEach(w => {
+          const btn = document.getElementById('w' + w);
+          btn.className = 'w-btn' + (me.weapon === w ? ' active' : '');
+          if (w === 2 && me.owned.includes(2)) btn.textContent = '[2] Shotgun 5 Tia (Đã mua)';
+          if (w === 3 && me.owned.includes(3)) btn.textContent = '[3] Súng Máy AK (Đã mua)';
+        });
+      }
+      draw();
+    });
+
+    function draw() {
+      ctx.save();
+      if (shake > 0) { ctx.translate((Math.random() - 0.5) * shake * 2, (Math.random() - 0.5) * shake * 2); shake--; }
+      ctx.clearRect(0, 0, 800, 600);
+      ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+      for (let x = 0; x < 800; x += 40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,600); ctx.stroke(); }
+      for (let y = 0; y < 600; y += 40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(800,y); ctx.stroke(); }
+
+      state.walls.forEach(w => { ctx.fillStyle = '#4a4e69'; ctx.fillRect(w.x, w.y, w.w, w.h); ctx.strokeStyle = '#9a8c98'; ctx.lineWidth = 2; ctx.strokeRect(w.x, w.y, w.w, w.h); });
+      state.medkits.forEach(m => { ctx.fillStyle = '#ffffff'; ctx.fillRect(m.x - 11, m.y - 11, 22, 22); ctx.fillStyle = '#ff2e63'; ctx.fillRect(m.x - 3, m.y - 8, 6, 16); ctx.fillRect(m.x - 8, m.y - 3, 16, 6); });
+      ctx.fillStyle = '#ffd700'; state.bullets.forEach(b => { ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI*2); ctx.fill(); });
+      ctx.fillStyle = '#d90429'; state.enemyBullets.forEach(eb => { ctx.beginPath(); ctx.arc(eb.x, eb.y, 6, 0, Math.PI*2); ctx.fill(); });
+
+      state.zombies.forEach(z => {
+        const colors = { normal: '#2ecc71', fast: '#f1c40f', tank: '#e67e22', boss: '#9b59b6' };
+        ctx.fillStyle = colors[z.type] || '#2ecc71'; ctx.beginPath(); ctx.arc(z.x, z.y, z.radius, 0, Math.PI*2); ctx.fill();
+        if (z.type === 'boss') { ctx.strokeStyle = '#ff0055'; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = 'white'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center'; ctx.fillText('BOSS', z.x, z.y + 4); }
+        const barW = z.type === 'boss' ? 76 : (z.radius * 1.8);
+        ctx.fillStyle = '#222'; ctx.fillRect(z.x - barW/2, z.y - z.radius - 10, barW, 5);
+        ctx.fillStyle = z.type === 'boss' ? '#ff0055' : '#ff4d4d'; ctx.fillRect(z.x - barW/2, z.y - z.radius - 10, (z.hp / z.maxHp) * barW, 5);
+      });
+
+      Object.values(state.players).forEach(p => {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle);
+        ctx.fillStyle = p.weapon === 3 ? '#ff9f1c' : (p.weapon === 2 ? '#e71d36' : '#bbb');
+        ctx.fillRect(0, -4, p.weapon === 3 ? 28 : 22, p.weapon === 2 ? 10 : 7);
+        ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = 'white'; ctx.font = '12px Arial'; ctx.textAlign = 'center'; ctx.fillText(`${p.name}`, p.x, p.y - 26);
+        ctx.fillStyle = '#444'; ctx.fillRect(p.x - 16, p.y - 21, 32, 4); ctx.fillStyle = '#00ff88'; ctx.fillRect(p.x - 16, p.y - 21, (p.hp / (p.maxHp || 100)) * 32, 4);
+      });
+      ctx.restore();
+    }
+  </script>
+</body>
+</html>
+
+
