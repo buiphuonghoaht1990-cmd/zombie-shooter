@@ -46,9 +46,9 @@
       </div>
     </div>
   </div>
-  <div id="cutscene" style="display:none;position:fixed;inset:0;background:#090a0f;z-index:25;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1.2s ease"><canvas id="cut-canvas" width="800" height="600" style="background:#11131e;border:2px solid #e94560;border-radius:8px"></canvas><div id="cut-sub" style="position:absolute;bottom:65px;background:rgba(0,0,0,0.85);padding:12px 24px;border-radius:8px;border:1px solid #e94560;font-size:17px;font-weight:bold;color:#ffd700;text-align:center;max-width:740px"></div><button onclick="closeCutscene()" style="position:absolute;top:24px;right:24px;padding:8px 16px;background:rgba(255,255,255,0.15);color:white;border:1px solid #aaa;border-radius:6px;cursor:pointer;font-weight:bold">Bỏ qua / Skip ⏭️</button></div><div id="admin-panel" style="display:none;width:800px;background:#2b0909;border:2px solid #ffd700;padding:8px 14px;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><b style="color:#ffd700;font-size:13px">👑 ADMIN:</b><button class="w-btn" style="background:#ffd700;color:#000;border:none" onclick="sendAdm('money')">💰 +999,999 Vàng</button><button class="w-btn" style="background:#00ff88;color:#000;border:none" onclick="sendAdm('god')">🛡️ Bật/Tắt Bất Tử</button><button class="w-btn" style="background:#ff4d4d;color:#fff;border:none" onclick="sendAdm('clear')">⚡ Qua Màn Ngay</button><span style="font-size:12px">Đến: Ch.<input id="adm-c" type="number" min="1" max="4" value="2" style="width:38px;padding:3px;text-align:center"> Màn <input id="adm-s" type="number" min="1" max="20" value="1" style="width:42px;padding:3px;text-align:center"> <button class="w-btn" style="background:#00f5d4;color:#000;border:none" onclick="sendAdm('warp')">🚀 Dịch Chuyển</button></span></div><div id="hud">
+  <div id="cutscene" style="display:none;position:fixed;inset:0;background:#090a0f;z-index:25;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1.2s ease"><canvas id="cut-canvas" width="800" height="600" style="background:#11131e;border:2px solid #e94560;border-radius:8px"></canvas><div id="cut-sub" style="position:absolute;bottom:65px;background:rgba(0,0,0,0.85);padding:12px 24px;border-radius:8px;border:1px solid #e94560;font-size:17px;font-weight:bold;color:#ffd700;text-align:center;max-width:740px"></div><button onclick="closeCutscene()" style="position:absolute;top:24px;right:24px;padding:8px 16px;background:rgba(255,255,255,0.15);color:white;border:1px solid #aaa;border-radius:6px;cursor:pointer;font-weight:bold">Bỏ qua / Skip ⏭️</button></div><div id="admin-panel" style="display:none;width:800px;background:#2b0909;border:2px solid #ffd700;padding:8px 14px;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><b style="color:#ffd700;font-size:13px">👑 ADMIN:</b><button class="w-btn" style="background:#ffd700;color:#000;border:none" onclick="sendAdm('money')">💰 +999,999 Vàng</button><button class="w-btn" style="background:#00ff88;color:#000;border:none" onclick="sendAdm('god')">🛡️ Bật/Tắt Bất Tử</button><button class="w-btn" style="background:#ff4d4d;color:#fff;border:none" onclick="sendAdm('clear')">⚡ Qua Màn Ngay</button><span style="font-size:12px">Đến: Ch.<input id="adm-c" type="number" min="1" max="4" value="2" style="width:38px;padding:3px;text-align:center"> Màn <input id="adm-s" type="number" min="1" max="20" value="1" style="width:42px;padding:3px;text-align:center"> <button class="w-btn" style="background:#00f5d4;color:#000;border:none" onclick="sendAdm('warp')">🚀 Dịch Chuyển</button></span></div><div id="shop2-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:25;justify-content:center;align-items:center"><div style="background:#111625;border:2px solid #00f5d4;border-radius:12px;padding:22px;width:440px;text-align:center;color:white"><h2 style="color:#00f5d4;margin-bottom:10px">🛒 CỬA HÀNG PHẦN 2</h2><div style="display:flex;flex-direction:column;gap:8px"><button class="w-btn" onclick="pickWeapon(2)">🔫 Shotgun 5 Tia (100 💰)</button><button class="w-btn" onclick="pickWeapon(3)">🔥 Súng Máy AK (250 💰)</button><button class="w-btn" onclick="pickWeapon(4)">⚡ Súng Laser Xuyên Thấu (450 💰)</button><button class="w-btn" style="border-color:#00f5d4;color:#00f5d4" onclick="placeTurret()">🤖 Đặt Tháp Pháo Tự Động [T] (80 💰)</button></div><button class="w-btn" style="margin-top:16px;background:#e94560;color:white;border:none;padding:8px 20px" onclick="toggleShop2()">Đóng [B]</button></div></div><div id="hud">
     <span id="stage-info">Chương 1: Thành Phố Ngầm - Màn 1/20</span>
-    <span id="kill-info">Tiêu diệt: 0 / 12</span>
+    <span id="kill-info">Tiêu diệt: 0 / 12</span><span><button class="w-btn" style="border-color:#ff4d6d;color:#ff4d6d;margin-right:4px" onclick="useMedkit()">➕ Hồi Máu [H]</button><button class="w-btn" style="background:#ffd700;color:#000;border:none" onclick="toggleShop2()">🛒 Cửa Hàng [B]</button></span>
     <button class="w-btn" style="background:#e94560;color:white;border:none" onclick="backToLobby()" id="t-back">🏠 Sảnh Chờ</button><button class="w-btn" style="background:#ffd700;color:#000;border:none;margin-left:6px" onclick="unlockAdmin()">👑 Admin</button>
   </div>
   <canvas id="game" width="800" height="600"></canvas>
@@ -174,14 +174,14 @@
     });
 
     socket.on('boom', ({ x, y }) => { explosions.push({ x, y, r: 10, alpha: 1 }); shake = 10; });
-    function pickWeapon(w) { socket.emit('select-weapon', w); }
+    function pickWeapon(w) { socket.emit('select-weapon', w); } function toggleShop2() { const m = document.getElementById("shop2-modal"); m.style.display = m.style.display === "flex" ? "none" : "flex"; }
     function placeTurret() { socket.emit('place-turret'); }
     function useMedkit() { socket.emit('use-medkit'); }
 
     window.addEventListener('keydown', e => {
       const k = e.key.toLowerCase(); keys[k] = true;
       if (k === '1') pickWeapon(1); if (k === '2') pickWeapon(2); if (k === '3') pickWeapon(3); if (k === '4') pickWeapon(4);
-      if (k === 't') placeTurret(); if (k === 'h') useMedkit();
+      if (k === 't') placeTurret(); if (k === 'h') useMedkit(); if (k === 'b') toggleShop2();
     });
     window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
     canvas.addEventListener('mousemove', e => {
@@ -265,6 +265,7 @@
   </script>
 </body>
 </html>
+
 
 
 
