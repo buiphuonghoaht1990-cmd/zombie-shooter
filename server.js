@@ -157,7 +157,7 @@ setInterval(() => {
     Object.values(players).forEach(p => {
       if (p.mode === 'coop' && Math.hypot(eb.x - p.x, eb.y - p.y) < 18) {
         if (!p.god) p.hp -= 12; hit = true;
-        if (p.hp <= 0) { p.hp = p.maxHp || 100; p.x = 400; p.y = 300; }
+        if (p.hp <= 0) { p.hp = 0; p.dead = true; }
       }
     });
     if (hit) enemyBullets.splice(i, 1);
@@ -190,7 +190,7 @@ setInterval(() => {
       if (minDist < z.radius + 14) {
         if (z.type === 'bomber') { io.emit('boom', { x: z.x, y: z.y }); if (!nearest.god) nearest.hp -= 35; z.hp = 0; }
         else if (!nearest.god) nearest.hp -= z.type === 'boss' ? 1.2 : 0.45;
-        if (nearest.hp <= 0) { nearest.hp = nearest.maxHp || 100; nearest.x = 400; nearest.y = 300; }
+        if (nearest.hp <= 0) { nearest.hp = 0; nearest.dead = true; }
       }
     });
   }
@@ -207,7 +207,7 @@ io.on('connection', (socket) => {
     players[socket.id] = {
       id: socket.id, name: cleanName, mode: mode || 'coop',
       x: mode === 'solo' ? (Object.keys(players).length % 2 === 0 ? 100 : 700) : 400,
-      y: 300, angle: 0, hp: 100, maxHp: 100, speed: 5,
+      y: 300, angle: 0, hp: 100, maxHp: 100, dead: false, speed: 5,
       gold: saved.gold, kills: saved.kills, medkits: 1, soloWins: 0,
       weapon: 1, owned: [1], lastShot: 0,
       color: '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0')
@@ -237,7 +237,7 @@ io.on('connection', (socket) => {
   });
   socket.on('leave-match', () => { delete players[socket.id]; io.emit('leaderboard', Object.values(leaderboard)); });
 
-  socket.on('move', ({ dx, dy, angle }) => {
+  socket.on("respawn", () => { const p = players[socket.id]; if (p) { p.dead = false; p.hp = p.maxHp || 100; p.x = 400; p.y = 300; } }); socket.on('move', ({ dx, dy, angle }) => { if (players[socket.id]?.dead) return;
     const p = players[socket.id]; if (!p) return;
     const nx = Math.max(16, Math.min(784, p.x + dx * p.speed));
     const ny = Math.max(16, Math.min(584, p.y + dy * p.speed));
@@ -266,7 +266,7 @@ io.on('connection', (socket) => {
     if (p && p.medkits > 0 && p.hp < p.maxHp) { p.medkits--; p.hp = Math.min(p.maxHp, p.hp + 40); }
   });
 
-  socket.on('shoot', (angle) => {
+  socket.on('shoot', (angle) => { if (players[socket.id]?.dead) return;
     const p = players[socket.id]; if (!p) return;
     const now = Date.now(), cd = { 1: 200, 2: 500, 3: 90, 4: 650 };
     if (now - p.lastShot < cd[p.weapon]) return;
@@ -282,6 +282,7 @@ io.on('connection', (socket) => {
 });
 
 server.listen(process.env.PORT || 3002, () => console.log('ZOMBIE PHAN 2 DANG CHAY TAI http://localhost:3002'));
+
 
 
 
