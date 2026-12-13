@@ -2,55 +2,51 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <title>Zombie Survival 2: Cuộc Phản Công</title>
+  <title>Zombie Survival 1 & 2</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { background: #0d0f1a; color: white; padding: 14px; display: flex; flex-direction: column; align-items: center; }
-    #lobby { position: fixed; inset: 0; background: radial-gradient(circle at center, #1b263b 0%, #090a0f 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 30; padding: 16px; }
-    .lobby-card { background: rgba(20, 25, 45, 0.96); border: 2px solid #00f5d4; border-radius: 14px; padding: 24px; width: 820px; max-width: 96vw; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .title-p2 { color: #00f5d4; font-size: 22px; font-weight: bold; }
-    .lang-btn { padding: 8px 14px; background: #2b2d42; color: #ffd700; border: 1px solid #ffd700; border-radius: 6px; cursor: pointer; font-weight: bold; }
-    .controls-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-    .controls-row input { flex: 1; min-width: 170px; padding: 12px; font-size: 15px; border-radius: 8px; border: 1px solid #555; background: #0d1321; color: white; }
-    .btn-play { padding: 12px 18px; font-size: 14px; background: #00f5d4; color: #000; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
-    .btn-solo { padding: 12px 18px; font-size: 14px; background: #e94560; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
-    .lb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .lb-box { background: #111625; border: 1px solid #333; border-radius: 8px; padding: 12px; }
-    .lb-box h4 { color: #ffd700; margin-bottom: 8px; font-size: 13px; border-bottom: 1px solid #222; padding-bottom: 6px; }
-    .lb-list { list-style: none; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
-    .lb-list li { display: flex; justify-content: space-between; color: #ddd; }
-
-    /* Giao diện 2 cột rộng rãi ngoài màn hình */
-    #admin-panel { display: none; width: 1120px; max-width: 98vw; background: #3b0d0d; border: 2px solid #ffd700; border-radius: 8px; padding: 10px 16px; margin-bottom: 10px; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .main-layout { display: flex; gap: 16px; width: 1120px; max-width: 98vw; align-items: flex-start; }
-    .left-col { flex: 1; display: flex; flex-direction: column; }
-    #hud { display: flex; justify-content: space-between; align-items: center; background: #0f3460; padding: 12px 16px; border-radius: 10px 10px 0 0; border: 2px solid #00f5d4; border-bottom: none; font-weight: bold; font-size: 15px; }
-    canvas { background: #1b263b; border: 2px solid #00f5d4; border-radius: 0 0 10px 10px; cursor: crosshair; display: block; width: 100%; height: auto; }
-
-    /* Thanh Cửa Hàng To Rõ Bên Phải */
-    .right-shop { width: 310px; background: #111625; border: 2px solid #ffd700; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-    .shop-header { font-size: 17px; font-weight: bold; color: #ffd700; text-align: center; border-bottom: 1px solid #333; padding-bottom: 8px; }
-    .stat-box { background: #1a2236; padding: 10px; border-radius: 8px; display: flex; justify-content: space-between; font-size: 15px; font-weight: bold; }
-    .s-btn { width: 100%; padding: 11px 12px; border: 1px solid #444; background: #1f283e; color: #fff; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: bold; text-align: left; transition: 0.15s; }
-    .s-btn:hover { background: #2b3856; border-color: #00f5d4; }
-    .s-btn.heal { background: #4a1525; border-color: #ff4d6d; color: #ffccd5; text-align: center; font-size: 15px; }
-    .s-btn.upg { border-color: #ffd700; color: #ffd700; }
-    .w-btn { padding: 7px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; }
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+    body{background:#0d0f1a;color:#fff;padding:14px;display:flex;flex-direction:column;align-items:center}
+    #lobby{position:fixed;inset:0;background:radial-gradient(circle at center,#1b263b 0%,#090a0f 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30;padding:16px}
+    .lobby-card{background:rgba(20,25,45,.96);border:2px solid #00f5d4;border-radius:14px;padding:24px;width:840px;max-width:96vw}
+    .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .title-p2{color:#00f5d4;font-size:22px;font-weight:700}
+    .lang-btn{padding:8px 14px;background:#2b2d42;color:#ffd700;border:1px solid #ffd700;border-radius:6px;cursor:pointer;font-weight:700}
+    .controls-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+    .controls-row input{flex:1;min-width:170px;padding:12px;font-size:15px;border-radius:8px;border:1px solid #555;background:#0d1321;color:#fff}
+    .btn-p1{padding:12px 16px;font-size:14px;background:#00f5d4;color:#000;border:none;border-radius:8px;cursor:pointer;font-weight:700}
+    .btn-p2{padding:12px 16px;font-size:14px;background:#ffd700;color:#000;border:none;border-radius:8px;cursor:pointer;font-weight:700}
+    .btn-solo{padding:12px 16px;font-size:14px;background:#e94560;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700}
+    .lb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .lb-box{background:#111625;border:1px solid #333;border-radius:8px;padding:12px}
+    .lb-box h4{color:#ffd700;margin-bottom:8px;font-size:13px;border-bottom:1px solid #222;padding-bottom:6px}
+    .lb-list{list-style:none;font-size:13px;display:flex;flex-direction:column;gap:6px}
+    .lb-list li{display:flex;justify-content:space-between;color:#ddd}
+    #admin-panel{display:none;width:1120px;max-width:98vw;background:#3b0d0d;border:2px solid #ffd700;border-radius:8px;padding:10px 16px;margin-bottom:10px;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .main-layout{display:flex;gap:16px;width:1120px;max-width:98vw;align-items:flex-start}
+    .left-col{flex:1;display:flex;flex-direction:column}
+    #hud{display:flex;justify-content:space-between;align-items:center;background:#0f3460;padding:12px 16px;border-radius:10px 10px 0 0;border:2px solid #00f5d4;border-bottom:none;font-weight:700;font-size:15px}
+    canvas{background:#1b263b;border:2px solid #00f5d4;border-radius:0 0 10px 10px;cursor:crosshair;display:block;width:100%;height:auto}
+    .right-shop{width:310px;background:#111625;border:2px solid #ffd700;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+    .shop-header{font-size:17px;font-weight:700;color:#ffd700;text-align:center;border-bottom:1px solid #333;padding-bottom:8px}
+    .stat-box{background:#1a2236;padding:10px;border-radius:8px;display:flex;justify-content:space-between;font-size:15px;font-weight:700}
+    .s-btn{width:100%;padding:11px 12px;border:1px solid #444;background:#1f283e;color:#fff;border-radius:7px;cursor:pointer;font-size:13px;font-weight:700;text-align:left}
+    .s-btn.heal{background:#4a1525;border-color:#ff4d6d;color:#ffccd5;text-align:center;font-size:15px}
+    .s-btn.upg{border-color:#ffd700;color:#ffd700}
+    .w-btn{padding:7px 12px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:700}
   </style>
 </head>
 <body>
   <div id="lobby">
     <div class="lobby-card">
-      <div class="top-bar">
-        <div class="title-p2" id="t-title">🤖 ZOMBIE SURVIVAL 2: CUỘC PHẢN CÔNG</div>
-        <button class="lang-btn" onclick="toggleLang()" id="t-lang">🌐 Tiếng Việt</button>
-      </div>
+      <div class="top-bar"><div class="title-p2" id="t-title">🧟 ZOMBIE SURVIVAL: PHẦN 1 & PHẦN 2</div><button class="lang-btn" onclick="toggleLang()" id="t-lang">🌐 Tiếng Việt</button></div>
       <div class="controls-row">
         <input id="pname" placeholder="Nhập tên (Tự lưu tiến trình riêng)..." />
-        <input id="apass" type="password" placeholder="Mật khẩu Admin (Nếu có)..." style="max-width:210px" />
-        <button class="btn-play" onclick="enterGame('coop')" id="t-start">▶ BẮT ĐẦU</button>
-        <button class="btn-solo" onclick="enterGame('solo')" id="t-solo">⚔️ SOLO 1v1</button>
+        <input id="apass" type="password" placeholder="Mật khẩu Admin (Nếu có)..." style="max-width:200px" />
+      </div>
+      <div class="controls-row">
+        <button class="btn-p1" onclick="enterGame('coop', 1)" id="t-p1">▶ PHẦN 1: ĐẠI DỊCH BÙNG PHÁT</button>
+        <button class="btn-p2" onclick="enterGame('coop', 2)" id="t-p2">🔒 PHẦN 2: CUỘC PHẢN CÔNG (Qua P.1 để mở)</button>
+        <button class="btn-solo" onclick="enterGame('solo', 1)" id="t-solo">⚔️ SOLO 1v1</button>
       </div>
       <div class="lb-grid">
         <div class="lb-box"><h4 id="t-lb-gold">💰 TOP NHIỀU TIỀN NHẤT</h4><ul class="lb-list" id="lb-gold"></ul></div>
@@ -59,46 +55,34 @@
       </div>
     </div>
   </div>
-
-  <!-- Thanh Admin hiện sẵn ở trên nếu nhập đúng mật khẩu ở Sảnh -->
   <div id="admin-panel">
-    <b style="color:#ffd700;font-size:14px">👑 QUYỀN NĂNG ADMIN:</b>
+    <b style="color:#ffd700;font-size:14px">👑 ADMIN:</b>
     <button class="w-btn" style="background:#ffd700;color:#000" onclick="sendAdm('money')">💰 +999,999 Vàng</button>
     <button class="w-btn" style="background:#00ff88;color:#000" onclick="sendAdm('god')">🛡️ Bất Tử</button>
-    <button class="w-btn" style="background:#ff4d4d;color:#fff" onclick="sendAdm('clear')">⚡ Qua Màn Ngay</button>
-    <span style="font-size:13px">Ch.<input id="adm-c" type="number" min="1" max="4" value="2" style="width:42px;padding:4px;text-align:center"> Màn <input id="adm-s" type="number" min="1" max="20" value="1" style="width:45px;padding:4px;text-align:center"> <button class="w-btn" style="background:#00f5d4;color:#000" onclick="sendAdm('warp')">🚀 Dịch Chuyển</button></span>
+    <button class="w-btn" style="background:#ff4d4d;color:#fff" onclick="sendAdm('clear')">⚡ Qua Màn</button>
+    <span style="font-size:13px">Phần <input id="adm-p" type="number" min="1" max="2" value="2" style="width:36px;padding:4px;text-align:center"> Ch.<input id="adm-c" type="number" min="1" max="4" value="1" style="width:36px;padding:4px;text-align:center"> Màn <input id="adm-s" type="number" min="1" max="20" value="1" style="width:40px;padding:4px;text-align:center"> <button class="w-btn" style="background:#00f5d4;color:#000" onclick="sendAdm('warp')">🚀 Dịch Chuyển</button></span>
   </div>
-
-  <!-- Màn hình Hy Sinh -->
-  <div id="dead-modal" style="display:none;position:fixed;inset:0;background:rgba(120,0,0,0.88);z-index:28;flex-direction:column;justify-content:center;align-items:center;gap:16px;color:white">
+  <div id="dead-modal" style="display:none;position:fixed;inset:0;background:rgba(120,0,0,.88);z-index:28;flex-direction:column;justify-content:center;align-items:center;gap:16px">
     <h1 style="font-size:36px;color:#ffd700">💀 BẠN ĐÃ HY SINH!</h1>
     <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
-      <button class="btn-play" onclick="socket.emit('respawn')">🔄 Hồi Sinh (Giữ Tiến Trình)</button>
-      <button class="btn-solo" onclick="socket.emit('reset-progress')">⏪ Chơi Lại Từ Đầu (Ch.1 Màn 1)</button>
+      <button class="btn-p1" onclick="socket.emit('respawn')">🔄 Hồi Sinh (Giữ Tiến Trình)</button>
+      <button class="btn-solo" onclick="socket.emit('reset-progress')">⏪ Chơi Lại Từ Đầu (Màn 1)</button>
       <button class="w-btn" style="padding:12px 20px;font-size:15px;background:#333;color:#fff" onclick="backToLobby()">🏠 Về Sảnh Chờ</button>
     </div>
   </div>
-
   <div class="main-layout">
     <div class="left-col">
-      <div id="hud">
-        <span id="stage-info">Chương 1: Thành Phố Ngầm - Màn 1/20</span>
-        <button class="w-btn" style="background:#e94560;color:white" onclick="backToLobby()" id="t-back">🏠 Về Sảnh Chờ</button>
-      </div>
+      <div id="hud"><span id="stage-info">Phần 1 - Chương 1: Thành Cổ - Màn 1/20</span><button class="w-btn" style="background:#e94560;color:#fff" onclick="backToLobby()" id="t-back">🏠 Về Sảnh Chờ</button></div>
       <canvas id="game" width="800" height="540"></canvas>
     </div>
-
     <div class="right-shop">
       <div class="shop-header">🛒 CỬA HÀNG & TÚI ĐỒ</div>
-      <div class="stat-box">
-        <span style="color:#ffd700">💰 Vàng: <b id="my-gold">0</b></span>
-        <span style="color:#00f5d4">🔫 Cấp: <b id="shop-lv">1</b>/18</span>
-      </div>
+      <div class="stat-box"><span style="color:#ffd700">💰 Vàng: <b id="my-gold">0</b></span><span style="color:#00f5d4">🔫 Cấp: <b id="shop-lv">1</b>/18</span></div>
       <button class="s-btn heal" onclick="useMedkit()">➕ DÙNG TÚI MÁU [H] (Còn: <b id="my-medkits">1</b>)</button>
-      <button class="s-btn" onclick="pickWeapon(1)">🔫 [1] Súng Lục (Miễn phí)</button>
-      <button class="s-btn" onclick="pickWeapon(2)">💥 [2] Shotgun 5 Tia — 100 💰</button>
-      <button class="s-btn" onclick="pickWeapon(3)">🔥 [3] Súng Máy AK — 250 💰</button>
-      <button class="s-btn" onclick="pickWeapon(4)">⚡ [4] Súng Laser Xuyên Thấu — 450 💰</button>
+      <button class="s-btn" onclick="pickWeapon(1)">🔫 Súng Lục (Miễn phí)</button>
+      <button class="s-btn" onclick="pickWeapon(2)">💥 Shotgun 5 Tia — 100 💰</button>
+      <button class="s-btn" onclick="pickWeapon(3)">🔥 Súng Máy AK — 250 💰</button>
+      <button class="s-btn" onclick="pickWeapon(4)">⚡ Súng Laser Xuyên Thấu — 450 💰</button>
       <button class="s-btn upg" onclick="socket.emit('upgrade-gun')">⬆️ Nâng Cấp Súng (+25% Dmg) — 80 💰</button>
       <button class="s-btn" style="border-color:#ff4d6d" onclick="socket.emit('buy-medkit')">➕ Mua Thêm 1 Túi Máu — 40 💰</button>
       <button class="s-btn" style="border-color:#00f5d4" onclick="placeTurret()">🤖 Đặt Tháp Pháo [T] — 80 💰</button>
@@ -107,41 +91,44 @@
   <script src="/socket.io/socket.io.js"></script>
   <script>
     let admPass = '';
-    function sendAdm(cmd) {
-      socket.emit('admin-cmd', { pass: admPass, cmd, chap: document.getElementById('adm-c').value, stg: document.getElementById('adm-s').value });
-    }
-
+    function sendAdm(cmd) { socket.emit('admin-cmd', { pass: admPass, cmd, prt: document.getElementById('adm-p').value, chap: document.getElementById('adm-c').value, stg: document.getElementById('adm-s').value }); }
     const socket = io(), canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
     let lang = 'vi', mode = 'coop', joined = false, mouseAngle = 0, mouseDown = false, shake = 0;
-    let state = { players: {}, bullets: [], enemyBullets: [], zombies: [], medkits: [], turrets: [], walls: [], info: { chapter: 1, stage: 1, kills: 0, target: 10 } };
-    const keys = {}, explosions = [];
+    let state = { players: {}, bullets: new Array(), enemyBullets: new Array(), zombies: new Array(), medkits: new Array(), turrets: new Array(), walls: new Array(), info: { part: 1, chapter: 1, stage: 1, kills: 0, target: 10 } };
+    const keys = {}, explosions = new Array();
 
     const TEXT = {
-      vi: { title: "🤖 ZOMBIE SURVIVAL 2: CUỘC PHẢN CÔNG", lang: "🌐 Tiếng Việt", ph: "Nhập tên (Tự lưu tiến trình riêng)...", start: "▶ BẮT ĐẦU", solo: "⚔️ SOLO 1v1", lbG: "💰 TOP NHIỀU TIỀN NHẤT", lbK: "💀 TOP DIỆT ZOMBIE", lbC: "🏆 TOP VƯỢT CHƯƠNG", back: "🏠 Về Sảnh Chờ", soloMode: "⚔️ ĐẤU TRƯỜNG SOLO 1v1", chs: { 1: "Thành Phố Ngầm", 2: "Phòng Thí Nghiệm Đỏ", 3: "Căn Cứ Người Máy", 4: "Kỷ Nguyên Mới" } },
-      en: { title: "🤖 ZOMBIE SURVIVAL 2: CYBORG REVOLT", lang: "🌐 English", ph: "Enter name (Auto-save progress)...", start: "▶ START", solo: "⚔️ 1v1 SOLO", lbG: "💰 RICHEST PLAYERS", lbK: "💀 TOP ZOMBIE SLAYERS", lbC: "🏆 HIGHEST CHAPTER", back: "🏠 Lobby", soloMode: "⚔️ 1v1 SOLO ARENA", chs: { 1: "Underground City", 2: "Red Lab", 3: "Cyborg Base", 4: "New Era" } }
+      vi: { title: "🧟 ZOMBIE SURVIVAL: PHẦN 1 & PHẦN 2", lang: "🌐 Tiếng Việt", ph: "Nhập tên (Tự lưu tiến trình riêng)...", p1: "▶ PHẦN 1: ĐẠI DỊCH BÙNG PHÁT", p2: "🔒 PHẦN 2: CUỘC PHẢN CÔNG (Qua P.1 để mở)", solo: "⚔️ SOLO 1v1", lbG: "💰 TOP NHIỀU TIỀN NHẤT", lbK: "💀 TOP DIỆT ZOMBIE", lbC: "🏆 TOP VƯỢT CHƯƠNG", back: "🏠 Về Sảnh Chờ", soloMode: "⚔️ ĐẤU TRƯỜNG SOLO 1v1",
+        chs1: { 1: "Thành Cổ", 2: "Lòng Đất", 3: "Chiến Trường", 4: "Hòa Bình" },
+        chs2: { 1: "Thành Phố Ngầm", 2: "Phòng Thí Nghiệm Đỏ", 3: "Căn Cứ Người Máy", 4: "Kỷ Nguyên Mới" } },
+      en: { title: "🧟 ZOMBIE SURVIVAL: PART 1 & PART 2", lang: "🌐 English", ph: "Enter name (Auto-save progress)...", p1: "▶ PART 1: THE OUTBREAK", p2: "🔒 PART 2: CYBORG REVOLT (Beat P.1 to unlock)", solo: "⚔️ 1v1 SOLO", lbG: "💰 RICHEST PLAYERS", lbK: "💀 TOP ZOMBIE SLAYERS", lbC: "🏆 HIGHEST CHAPTER", back: "🏠 Lobby", soloMode: "⚔️ 1v1 SOLO ARENA",
+        chs1: { 1: "Ancient Citadel", 2: "Underground", 3: "Battlefield", 4: "Peace" },
+        chs2: { 1: "Underground City", 2: "Red Lab", 3: "Cyborg Base", 4: "New Era" } }
     };
 
     function toggleLang() {
       lang = lang === 'vi' ? 'en' : 'vi'; const t = TEXT[lang];
       document.getElementById('t-title').textContent = t.title; document.getElementById('t-lang').textContent = t.lang;
-      document.getElementById('pname').placeholder = t.ph; document.getElementById('t-start').textContent = t.start;
-      document.getElementById('t-solo').textContent = t.solo; document.getElementById('t-lb-gold').textContent = t.lbG;
-      document.getElementById('t-lb-kills').textContent = t.lbK; document.getElementById('t-lb-chap').textContent = t.lbC;
-      document.getElementById('t-back').textContent = t.back;
+      document.getElementById('pname').placeholder = t.ph; document.getElementById('t-p1').textContent = t.p1;
+      document.getElementById('t-p2').textContent = t.p2; document.getElementById('t-solo').textContent = t.solo;
+      document.getElementById('t-lb-gold').textContent = t.lbG; document.getElementById('t-lb-kills').textContent = t.lbK;
+      document.getElementById('t-lb-chap').textContent = t.lbC; document.getElementById('t-back').textContent = t.back;
     }
 
-    function enterGame(selectedMode) {
+    function enterGame(selectedMode, reqPart) {
       const name = document.getElementById('pname').value.trim() || (lang === 'vi' ? 'Chiến Binh' : 'Warrior');
       const passInput = document.getElementById('apass').value.trim();
-      if (passInput) {
-        admPass = passInput;
-        document.getElementById('admin-panel').style.display = 'flex';
-      } else {
-        document.getElementById('admin-panel').style.display = 'none';
-      }
-      mode = selectedMode; socket.emit('join', { name, mode });
-      document.getElementById('lobby').style.display = 'none'; joined = true;
+      admPass = passInput;
+      mode = selectedMode;
+      socket.emit('join', { name, mode, reqPart, pass: passInput });
     }
+
+    socket.on('join-error', (msg) => alert(msg));
+    socket.on('join-ok', () => {
+      document.getElementById('admin-panel').style.display = admPass ? 'flex' : 'none';
+      document.getElementById('lobby').style.display = 'none';
+      joined = true;
+    });
 
     function backToLobby() { socket.emit('leave-match'); joined = false; document.getElementById('lobby').style.display = 'flex'; }
 
@@ -165,8 +152,7 @@
     canvas.addEventListener('mousemove', e => {
       const me = state.players[socket.id]; if (!me) return;
       const r = canvas.getBoundingClientRect();
-      const scaleX = 800 / r.width, scaleY = 540 / r.height;
-      mouseAngle = Math.atan2((e.clientY - r.top) * scaleY - me.y, (e.clientX - r.left) * scaleX - me.x);
+      mouseAngle = Math.atan2((e.clientY - r.top) * (540 / r.height) - me.y, (e.clientX - r.left) * (800 / r.width) - me.x);
     });
     canvas.addEventListener('mousedown', () => mouseDown = true);
     window.addEventListener('mouseup', () => mouseDown = false);
@@ -181,7 +167,11 @@
     socket.on('state', s => {
       state = s; const t = TEXT[lang];
       if (mode === 'solo') { const me = s.players[socket.id]; document.getElementById('stage-info').textContent = `${t.soloMode} (Wins: ${me ? (me.soloWins || 0) : 0})`; }
-      else if (s.info) { const chName = t.chs[s.info.chapter] || t.chs[1]; document.getElementById('stage-info').textContent = `Ch.${s.info.chapter}: ${chName} - Màn ${s.info.stage}/20 (${s.info.kills}/${s.info.target})`; }
+      else if (s.info) {
+        const chMap = s.info.part === 2 ? t.chs2 : t.chs1;
+        const chName = chMap[s.info.chapter] || chMap[1];
+        document.getElementById('stage-info').textContent = `Phần ${s.info.part} - Ch.${s.info.chapter}: ${chName} - Màn ${s.info.stage}/20 (${s.info.kills}/${s.info.target})`;
+      }
       const me = s.players[socket.id];
       if (me) {
         document.getElementById('my-gold').textContent = me.gold;
@@ -203,7 +193,7 @@
       if (mode === 'coop') {
         state.enemyBullets.forEach(eb => { ctx.fillStyle = '#ff0055'; ctx.beginPath(); ctx.arc(eb.x, eb.y, 6, 0, Math.PI*2); ctx.fill(); });
         state.zombies.forEach(z => {
-          const cols = { cyborg: '#00b4d8', fast: '#f1c40f', bomber: '#ff0033', gunner: '#9b59b6', boss: '#ff0055' };
+          const cols = { normal: '#2ecc71', cyborg: '#00b4d8', fast: '#f1c40f', bomber: '#ff0033', gunner: '#9b59b6', boss: '#ff0055' };
           ctx.fillStyle = cols[z.type] || '#2ecc71'; ctx.beginPath(); ctx.arc(z.x, z.y, z.radius, 0, Math.PI*2); ctx.fill();
           const bw = z.type === 'boss' ? 76 : z.radius * 1.8;
           ctx.fillStyle = '#222'; ctx.fillRect(z.x - bw/2, z.y - z.radius - 10, bw, 5);

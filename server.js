@@ -16,20 +16,21 @@ function saveLB() { try { fs.writeFileSync(DB_FILE, JSON.stringify(leaderboard, 
 
 function savePlayerProgress(p) {
   if (!p || !p.name) return;
-  const old = leaderboard[p.name] || { name: p.name, gold: 0, kills: 0, maxChapter: 1, stage: 1, owned: [1], gunLv: 1, medkits: 1 };
+  const old = leaderboard[p.name] || { name: p.name, gold: 0, kills: 0, maxChapter: 1, part: 1, chapter: 1, stage: 1, p2Unlocked: false, owned: new Array(1), gunLv: 1, medkits: 1 };
   leaderboard[p.name] = {
     name: p.name, gold: p.gold,
     kills: Math.max(old.kills || 0, p.kills || 0),
-    maxChapter: Math.max(old.maxChapter || 1, p.chapter || 1),
-    chapter: p.chapter || 1, stage: p.stage || 1,
-    owned: p.owned || [1], gunLv: p.gunLv || 1, medkits: p.medkits || 0
+    maxChapter: Math.max(old.maxChapter || 1, (p.part === 2 ? 4 : 0) + (p.chapter || 1)),
+    part: p.part || 1, chapter: p.chapter || 1, stage: p.stage || 1,
+    p2Unlocked: Boolean(old.p2Unlocked || p.p2Unlocked),
+    owned: p.owned || new Array(1), gunLv: p.gunLv || 1, medkits: p.medkits || 0
   };
   saveLB();
 }
 
 const players = {};
 let bullets = [], enemyBullets = [], zombies = [], medkits = [], turrets = [];
-let zId = 1, mId = 1, chapter = 1, stage = 1, killsInStage = 0, bossSpawned = false;
+let zId = 1, mId = 1, curPart = 1, chapter = 1, stage = 1, killsInStage = 0, bossSpawned = false;
 const walls = [{ x: 180, y: 140, w: 60, h: 60 }, { x: 560, y: 140, w: 60, h: 60 }, { x: 180, y: 400, w: 60, h: 60 }, { x: 560, y: 400, w: 60, h: 60 }];
 function hitWall(x, y, r) { return walls.some(w => x + r > w.x && x - r < w.x + w.w && y + r > w.y && y - r < w.y + w.h); }
 function getTargetKills() { return (stage % 5 === 0) ? 1 : (6 + stage * 2 + chapter * 5); }
@@ -38,8 +39,8 @@ function spawnEnemy() {
   if (!Object.values(players).some(p => p.mode === 'coop' && !p.dead)) return;
   if (stage % 5 === 0) {
     if (!bossSpawned && zombies.length === 0) {
-      bossSpawned = true; const bossHp = 120 + chapter * 90 + stage * 15;
-      zombies.push({ id: zId++, x: 400, y: 40, hp: bossHp, maxHp: bossHp, armor: 30, maxArmor: 30, speed: 1.0 + chapter * 0.15, type: 'boss', radius: 38, lastShot: 0 });
+      bossSpawned = true; const bossHp = (curPart === 2 ? 140 : 100) + chapter * 85 + stage * 14;
+      zombies.push({ id: zId++, x: 400, y: 40, hp: bossHp, maxHp: bossHp, armor: curPart === 2 ? 30 : 0, maxArmor: curPart === 2 ? 30 : 0, speed: 1.0 + chapter * 0.15, type: 'boss', radius: 38, lastShot: 0 });
     }
     return;
   }
@@ -48,10 +49,10 @@ function spawnEnemy() {
   let x = Math.random() * 800, y = Math.random() * 600;
   if (side === 0) y = -20; else if (side === 1) x = 820; else if (side === 2) y = 620; else x = -20;
   const r = Math.random();
-  let type = 'cyborg', radius = 15, speed = 1.4 + chapter * 0.2, hp = 3 + chapter, armor = 2;
-  if (r < 0.25) { type = 'fast'; radius = 12; speed = 2.8 + chapter * 0.2; hp = 2 + chapter; armor = 0; }
-  else if (r < 0.45) { type = 'bomber'; radius = 14; speed = 2.3 + chapter * 0.2; hp = 2 + chapter; armor = 0; }
-  else if (r < 0.65) { type = 'gunner'; radius = 15; speed = 1.2 + chapter * 0.15; hp = 4 + chapter; armor = 2; }
+  let type = curPart === 2 ? 'cyborg' : 'normal', radius = 15, speed = 1.3 + chapter * 0.2, hp = 2 + chapter + curPart, armor = curPart === 2 ? 2 : 0;
+  if (r < 0.25) { type = 'fast'; radius = 12; speed = 2.7 + chapter * 0.2; hp = 1 + chapter; armor = 0; }
+  else if (r < 0.45) { type = 'bomber'; radius = 14; speed = 2.2 + chapter * 0.2; hp = 2 + chapter; armor = 0; }
+  else if (r < 0.65) { type = 'gunner'; radius = 15; speed = 1.2 + chapter * 0.15; hp = 3 + chapter; armor = curPart === 2 ? 2 : 0; }
   zombies.push({ id: zId++, x, y, hp, maxHp: hp, armor, maxArmor: armor, speed, type, radius, lastShot: 0 });
 }
 setInterval(spawnEnemy, 950);
@@ -61,10 +62,16 @@ setInterval(() => {
     medkits.push({ id: mId++, x: mx, y: my });
   }
 }, 4000);
+
 function nextStage() {
   killsInStage = 0; bossSpawned = false; zombies = []; enemyBullets = [];
-  if (stage < 20) stage++; else if (chapter < 4) { chapter++; stage = 1; } else { chapter = 1; stage = 1; }
-  Object.values(players).forEach(p => { if (p.mode === 'coop') { p.chapter = chapter; p.stage = stage; savePlayerProgress(p); } });
+  if (stage < 20) { stage++; }
+  else if (chapter < 4) { chapter++; stage = 1; }
+  else if (curPart === 1) {
+    curPart = 2; chapter = 1; stage = 1;
+    Object.values(players).forEach(p => { if (p.mode === 'coop') p.p2Unlocked = true; });
+  } else { chapter = 1; stage = 1; }
+  Object.values(players).forEach(p => { if (p.mode === 'coop') { p.part = curPart; p.chapter = chapter; p.stage = stage; savePlayerProgress(p); } });
 }
 setInterval(() => {
   const now = Date.now();
@@ -130,29 +137,50 @@ setInterval(() => {
       }
     });
   }
-  io.emit('state', { players, bullets, enemyBullets, zombies, medkits, turrets, walls, info: { chapter, stage, kills: killsInStage, target: getTargetKills(), isBossStage: stage % 5 === 0 } });
+  io.emit('state', { players, bullets, enemyBullets, zombies, medkits, turrets, walls, info: { part: curPart, chapter, stage, kills: killsInStage, target: getTargetKills(), isBossStage: stage % 5 === 0 } });
 }, 33);
-
 io.on('connection', (socket) => {
   socket.emit('leaderboard', Object.values(leaderboard));
-  socket.on('join', ({ name, mode }) => {
+  socket.on('join', ({ name, mode, reqPart, pass }) => {
     const cleanName = (name || 'Chiến Binh').slice(0, 14), saved = leaderboard[cleanName];
-    if (saved && mode === 'coop') { chapter = saved.chapter || 1; stage = saved.stage || 1; killsInStage = 0; bossSpawned = false; zombies = []; }
-    else if (!saved && mode === 'coop') { chapter = 1; stage = 1; killsInStage = 0; bossSpawned = false; zombies = []; }
+    const isAdmin = (pass === 'admin123');
+    const unlockedP2 = isAdmin || (saved && saved.p2Unlocked);
+
+    if (reqPart === 2 && !unlockedP2) {
+      socket.emit('join-error', '🔒 Bạn phải hoàn thành hết Chương 4 - Màn 20 của Phần 1 mới được mở khóa sang Phần 2!');
+      return;
+    }
+
+    if (mode === 'coop') {
+      if (saved && saved.part === reqPart) { curPart = saved.part; chapter = saved.chapter || 1; stage = saved.stage || 1; }
+      else { curPart = reqPart || 1; chapter = 1; stage = 1; }
+      killsInStage = 0; bossSpawned = false; zombies = []; enemyBullets = [];
+    }
+
     players[socket.id] = {
       id: socket.id, name: cleanName, mode: mode || 'coop', dead: false, x: mode === 'solo' ? (Object.keys(players).length % 2 === 0 ? 100 : 700) : 400, y: 300,
       angle: 0, hp: 100, maxHp: 100, speed: 5, gold: saved ? saved.gold : 0, kills: saved ? saved.kills : 0, medkits: saved ? (saved.medkits ?? 1) : 1,
-      gunLv: saved ? (saved.gunLv || 1) : 1, chapter, stage, soloWins: 0, weapon: 1, owned: (saved && saved.owned) ? saved.owned : new Array(1), lastShot: 0,
+      gunLv: saved ? (saved.gunLv || 1) : 1, part: curPart, chapter, stage, p2Unlocked: unlockedP2, soloWins: 0,
+      weapon: 1, owned: (saved && saved.owned) ? saved.owned : new Array(1), lastShot: 0,
       color: '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0')
     };
-    savePlayerProgress(players[socket.id]); io.emit('leaderboard', Object.values(leaderboard));
+    savePlayerProgress(players[socket.id]);
+    socket.emit('join-ok');
+    io.emit('leaderboard', Object.values(leaderboard));
   });
+
   socket.on('reset-progress', () => { const p = players[socket.id]; if (!p) return; chapter = 1; stage = 1; killsInStage = 0; bossSpawned = false; zombies = []; enemyBullets = []; p.chapter = 1; p.stage = 1; p.dead = false; p.hp = 100; p.x = 400; p.y = 300; savePlayerProgress(p); });
   socket.on('respawn', () => { const p = players[socket.id]; if (p) { p.dead = false; p.hp = p.maxHp || 100; p.x = 400; p.y = 300; } });
-  socket.on('admin-cmd', ({ pass, cmd, chap, stg }) => {
+  socket.on('admin-cmd', ({ pass, cmd, prt, chap, stg }) => {
     if (pass !== 'admin123') return; const p = players[socket.id]; if (!p) return;
     if (cmd === 'money') { p.gold = 999999; savePlayerProgress(p); } else if (cmd === 'god') { p.god = !p.god; p.hp = p.maxHp || 100; }
-    else if (cmd === 'warp') { chapter = Math.max(1, Math.min(4, parseInt(chap)||1)); stage = Math.max(1, Math.min(20, parseInt(stg)||1)); killsInStage = 0; bossSpawned = false; zombies = []; enemyBullets = []; p.chapter = chapter; p.stage = stage; savePlayerProgress(p); }
+    else if (cmd === 'warp') {
+      curPart = Math.max(1, Math.min(2, parseInt(prt)||1));
+      chapter = Math.max(1, Math.min(4, parseInt(chap)||1));
+      stage = Math.max(1, Math.min(20, parseInt(stg)||1));
+      killsInStage = 0; bossSpawned = false; zombies = []; enemyBullets = [];
+      p.part = curPart; p.chapter = chapter; p.stage = stage; if (curPart === 2) p.p2Unlocked = true; savePlayerProgress(p);
+    }
     else if (cmd === 'clear') { zombies = []; enemyBullets = []; nextStage(); }
   });
   socket.on('leave-match', () => { const p = players[socket.id]; if (p) savePlayerProgress(p); delete players[socket.id]; io.emit('leaderboard', Object.values(leaderboard)); });
@@ -172,10 +200,4 @@ io.on('connection', (socket) => {
   });
   socket.on('disconnect', () => { if (players[socket.id]) savePlayerProgress(players[socket.id]); delete players[socket.id]; });
 });
-server.listen(process.env.PORT || 3002, () => console.log('ZOMBIE PHAN 2 FULL DANG CHAY TAI http://localhost:3002'));
-
-
-
-
-
-
+server.listen(process.env.PORT || 3002, () => console.log('ZOMBIE GOP PHAN 1 + 2 DANG CHAY TAI http://localhost:3002'));
