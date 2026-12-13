@@ -7,7 +7,7 @@ const fs = require('fs');
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html'))); app.get('/manifest.json', (req, res) => res.sendFile(path.join(__dirname, 'manifest.json')));
 
 const DB_FILE = path.join(__dirname, 'leaderboard.json');
 let leaderboard = {};
@@ -201,3 +201,4 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => { if (players[socket.id]) savePlayerProgress(players[socket.id]); delete players[socket.id]; });
 });
 server.listen(process.env.PORT || 3002, () => console.log('ZOMBIE GOP PHAN 1 + 2 DANG CHAY TAI http://localhost:3002'));
+

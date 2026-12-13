@@ -1,0 +1,15 @@
+﻿{
+  "name": "Zombie Survival 1 & 2",
+  "short_name": "Zombie 1&2",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0f1a",
+  "theme_color": "#00f5d4",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
