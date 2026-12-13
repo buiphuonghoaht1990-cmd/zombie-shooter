@@ -6,10 +6,6 @@
   "background_color": "#0d0f1a",
   "theme_color": "#00f5d4",
   "icons": [
-    {
-      "src": "https://flaticon.com",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "/icon.png", "sizes": "512x512", "type": "image/png" }
   ]
 }
