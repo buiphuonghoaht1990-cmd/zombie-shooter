@@ -43,7 +43,7 @@ function spawnEnemy() {
   if (stage % 5 === 0) {
     if (!bossSpawned && zombies.length === 0) {
       bossSpawned = true; const bossHp = (curPart === 2 ? 140 : 100) + chapter * 85 + stage * 14;
-      zombies.push({ id: zId++, x: 400, y: 40, hp: bossHp, maxHp: bossHp, armor: curPart === 2 ? 30 : 0, maxArmor: curPart === 2 ? 30 : 0, speed: 1.0 + chapter * 0.15, type: 'boss', radius: 38, lastShot: 0 });
+      zombies.push({ id: zId++, x: 400, y: 40, hp: bossHp, maxHp: bossHp, armor: curPart === 2 ? 30 : 0, maxArmor: curPart === 2 ? 30 : 0, speed: 1.0 + chapter * 0.15, type: 'boss', radius: 38, lastShot: 0, wanderAng: Math.random() * Math.PI * 2, wanderTimer: 0 });
     }
     return;
   }
@@ -56,7 +56,7 @@ function spawnEnemy() {
   if (r < 0.25) { type = 'fast'; radius = 12; speed = 2.7 + chapter * 0.2; hp = 1 + chapter; armor = 0; }
   else if (r < 0.45) { type = 'bomber'; radius = 14; speed = 2.2 + chapter * 0.2; hp = 2 + chapter; armor = 0; }
   else if (r < 0.65) { type = 'gunner'; radius = 15; speed = 1.2 + chapter * 0.15; hp = 3 + chapter; armor = curPart === 2 ? 2 : 0; }
-  zombies.push({ id: zId++, x, y, hp, maxHp: hp, armor, maxArmor: armor, speed, type, radius, lastShot: 0 });
+  zombies.push({ id: zId++, x, y, hp, maxHp: hp, armor, maxArmor: armor, speed, type, radius, lastShot: 0, wanderAng: Math.random() * Math.PI * 2, wanderTimer: 0 });
 }
 setInterval(spawnEnemy, 950);
 setInterval(() => {
@@ -129,7 +129,15 @@ setInterval(() => {
     zombies.forEach(z => {
       let nearest = coopList[0], minDist = Infinity;
       coopList.forEach(p => { const d = Math.hypot(p.x - z.x, p.y - z.y); if (d < minDist) { minDist = d; nearest = p; } });
-      const ang = Math.atan2(nearest.y - z.y, nearest.x - z.x);
+            let ang = Math.atan2(nearest.y - z.y, nearest.x - z.x);
+      if (minDist > 340 && z.type !== 'boss') {
+        if (now > (z.wanderTimer || 0)) {
+          z.wanderAng = Math.random() * Math.PI * 2;
+          z.wanderTimer = now + 1500 + Math.random() * 2000;
+        }
+        ang = z.wanderAng;
+      }
+      z.angle = ang;
       if (z.type === 'gunner' && minDist < 260) { if (now - z.lastShot > 2000) { z.lastShot = now; enemyBullets.push({ x: z.x, y: z.y, angle: ang }); } }
       else { const nx = z.x + Math.cos(ang) * z.speed, ny = z.y + Math.sin(ang) * z.speed; if (!hitWall(nx, ny, z.radius * 0.7)) { z.x = nx; z.y = ny; } else { z.x += Math.cos(ang + 1.2) * z.speed; z.y += Math.sin(ang + 1.2) * z.speed; } }
       if (z.type === 'boss' && now - z.lastShot > 1600) { z.lastShot = now; for (let a = -0.3; a <= 0.3; a += 0.3) enemyBullets.push({ x: z.x, y: z.y, angle: ang + a }); }
@@ -191,7 +199,7 @@ io.on('connection', (socket) => {
   socket.on('select-weapon', (w) => { const p = players[socket.id]; if (!p) return; const pr = { 1: 0, 2: 100, 3: 250, 4: 450 }; if (p.owned.includes(w)) { p.weapon = w; return; } if (p.gold >= pr[w]) { p.gold -= pr[w]; p.owned.push(w); p.weapon = w; savePlayerProgress(p); } });
   socket.on('upgrade-gun', () => { const p = players[socket.id]; if (p && p.gunLv < 18 && p.gold >= 80) { p.gold -= 80; p.gunLv++; savePlayerProgress(p); } });
   socket.on('buy-medkit', () => { const p = players[socket.id]; if (p && p.gold >= 40) { p.gold -= 40; p.medkits = (p.medkits || 0) + 1; savePlayerProgress(p); } });
-  socket.on('place-turret', () => { const p = players[socket.id]; if (p && p.mode === 'coop' && p.gold >= 80) { p.gold -= 80; turrets.push({ x: p.x, y: p.y, owner: socket.id, created: Date.now(), lastShot: 0 }); savePlayerProgress(p); } });
+  socket.on('place-turret', () => { const p = players[socket.id]; if (p && p.mode === 'coop' && p.gold >= 80) { p.gold -= 80; turrets.push({ x: p.x, y: p.y, owner: socket.id, created: Date.now(), lastShot: 0, wanderAng: Math.random() * Math.PI * 2, wanderTimer: 0 }); savePlayerProgress(p); } });
   socket.on('use-medkit', () => { const p = players[socket.id]; if (p && p.medkits > 0 && p.hp < p.maxHp) { p.medkits--; p.hp = Math.min(p.maxHp, p.hp + 40); savePlayerProgress(p); } });
   socket.on('shoot', (angle) => {
     const p = players[socket.id]; if (!p || p.dead) return; const now = Date.now(), cd = { 1: 200, 2: 500, 3: 90, 4: 650 }; if (now - p.lastShot < cd[p.weapon]) return; p.lastShot = now;
@@ -204,5 +212,6 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => { if (players[socket.id]) savePlayerProgress(players[socket.id]); delete players[socket.id]; });
 });
 server.listen(process.env.PORT || 3002, () => console.log('ZOMBIE GOP PHAN 1 + 2 DANG CHAY TAI http://localhost:3002'));
+
 
 
