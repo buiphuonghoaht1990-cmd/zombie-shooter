@@ -1,6 +1,6 @@
 ﻿{
-  "name": "Zombie Survival 1 & 2",
-  "short_name": "Zombie 1&2",
+  "name": "Zombie Shooter",
+  "short_name": "Zombie Shooter",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0d0f1a",
@@ -9,3 +9,4 @@
     { "src": "/icon.png", "sizes": "512x512", "type": "image/png" }
   ]
 }
+

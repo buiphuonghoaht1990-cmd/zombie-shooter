@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#00f5d4" />
   <link rel="manifest" href="/manifest.json" />
   <meta charset="UTF-8" />
-  <title>Zombie Survival 1 & 2</title>
+  <title>Zombie Shooter</title>
   <style>
     *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
     body{background:#0d0f1a;color:#fff;padding:14px;display:flex;flex-direction:column;align-items:center}
@@ -41,7 +41,7 @@
 <body>
   <div id="lobby">
     <div class="lobby-card">
-      <div class="top-bar"><div class="title-p2" id="t-title">🧟 ZOMBIE SURVIVAL: PHẦN 1 & PHẦN 2</div><button class="lang-btn" onclick="toggleLang()" id="t-lang">🌐 Tiếng Việt</button></div>
+      <div class="top-bar"><div class="title-p2" id="t-title">🧟 ZOMBIE SHOOTER: PHẦN 1 & PHẦN 2</div><button class="lang-btn" onclick="toggleLang()" id="t-lang">🌐 Tiếng Việt</button></div>
       <div class="controls-row">
         <input id="pname" placeholder="Nhập tên (Tự lưu tiến trình riêng)..." />
         <input id="apass" type="password" placeholder="Mật khẩu Admin (Nếu có)..." style="max-width:200px" />
@@ -101,10 +101,10 @@
     const keys = {}, explosions = new Array();
 
     const TEXT = {
-      vi: { title: "🧟 ZOMBIE SURVIVAL: PHẦN 1 & PHẦN 2", lang: "🌐 Tiếng Việt", ph: "Nhập tên (Tự lưu tiến trình riêng)...", p1: "▶ PHẦN 1: ĐẠI DỊCH BÙNG PHÁT", p2: "🔒 PHẦN 2: CUỘC PHẢN CÔNG (Qua P.1 để mở)", solo: "⚔️ SOLO 1v1", lbG: "💰 TOP NHIỀU TIỀN NHẤT", lbK: "💀 TOP DIỆT ZOMBIE", lbC: "🏆 TOP VƯỢT CHƯƠNG", back: "🏠 Về Sảnh Chờ", soloMode: "⚔️ ĐẤU TRƯỜNG SOLO 1v1",
+      vi: { title: "🧟 ZOMBIE SHOOTER: PHẦN 1 & PHẦN 2", lang: "🌐 Tiếng Việt", ph: "Nhập tên (Tự lưu tiến trình riêng)...", p1: "▶ PHẦN 1: ĐẠI DỊCH BÙNG PHÁT", p2: "🔒 PHẦN 2: CUỘC PHẢN CÔNG (Qua P.1 để mở)", solo: "⚔️ SOLO 1v1", lbG: "💰 TOP NHIỀU TIỀN NHẤT", lbK: "💀 TOP DIỆT ZOMBIE", lbC: "🏆 TOP VƯỢT CHƯƠNG", back: "🏠 Về Sảnh Chờ", soloMode: "⚔️ ĐẤU TRƯỜNG SOLO 1v1",
         chs1: { 1: "Thành Cổ", 2: "Lòng Đất", 3: "Chiến Trường", 4: "Hòa Bình" },
         chs2: { 1: "Thành Phố Ngầm", 2: "Phòng Thí Nghiệm Đỏ", 3: "Căn Cứ Người Máy", 4: "Kỷ Nguyên Mới" } },
-      en: { title: "🧟 ZOMBIE SURVIVAL: PART 1 & PART 2", lang: "🌐 English", ph: "Enter name (Auto-save progress)...", p1: "▶ PART 1: THE OUTBREAK", p2: "🔒 PART 2: CYBORG REVOLT (Beat P.1 to unlock)", solo: "⚔️ 1v1 SOLO", lbG: "💰 RICHEST PLAYERS", lbK: "💀 TOP ZOMBIE SLAYERS", lbC: "🏆 HIGHEST CHAPTER", back: "🏠 Lobby", soloMode: "⚔️ 1v1 SOLO ARENA",
+      en: { title: "🧟 ZOMBIE SHOOTER: PART 1 & PART 2", lang: "🌐 English", ph: "Enter name (Auto-save progress)...", p1: "▶ PART 1: THE OUTBREAK", p2: "🔒 PART 2: CYBORG REVOLT (Beat P.1 to unlock)", solo: "⚔️ 1v1 SOLO", lbG: "💰 RICHEST PLAYERS", lbK: "💀 TOP ZOMBIE SLAYERS", lbC: "🏆 HIGHEST CHAPTER", back: "🏠 Lobby", soloMode: "⚔️ 1v1 SOLO ARENA",
         chs1: { 1: "Ancient Citadel", 2: "Underground", 3: "Battlefield", 4: "Peace" },
         chs2: { 1: "Underground City", 2: "Red Lab", 3: "Cyborg Base", 4: "New Era" } }
     };
@@ -244,6 +244,7 @@
 <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }</script>
 </body>
 </html>
+
 
 
 

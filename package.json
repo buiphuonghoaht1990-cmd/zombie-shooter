@@ -1,5 +1,5 @@
-{
-  "name": "zombie-shooter-2",
+﻿{
+  "name": "zombie-shooter",
   "version": "2.0.0",
   "main": "server.js",
   "scripts": {
@@ -10,3 +10,4 @@
     "socket.io": "^4.8.4"
   }
 }
+
