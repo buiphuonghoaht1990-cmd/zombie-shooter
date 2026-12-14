@@ -130,7 +130,7 @@ setInterval(() => {
     const eb = enemyBullets[i]; eb.x += Math.cos(eb.angle) * 7; eb.y += Math.sin(eb.angle) * 7;
     if (eb.x < 0 || eb.x > 800 || eb.y < 0 || eb.y > 600 || hitWall(eb.x, eb.y, 6)) { enemyBullets.splice(i, 1); continue; }
     let hit = false;
-    Object.values(players).forEach(p => { if (p.mode === 'coop' && !p.dead && Math.hypot(eb.x - p.x, eb.y - p.y) < 18) { if (!p.god) p.hp -= 10 + curPart * 2; hit = true; if (p.hp <= 0) { p.hp = 0; p.dead = true; } } });
+    Object.values(players).forEach(p => { if (p.mode === 'coop' && !p.dead && Math.hypot(eb.x - p.x, eb.y - p.y) < 18) { if (!p.god && now > (p.reviveBuffUntil || 0)) p.hp -= 10 + curPart * 2; hit = true; if (p.hp <= 0) { p.hp = 0; p.dead = true; } } });
     if (hit) enemyBullets.splice(i, 1);
   }
   const coopList = Object.values(players).filter(p => p.mode === 'coop' && !p.dead);
@@ -162,8 +162,8 @@ setInterval(() => {
       }
       if (z.type === 'boss' && now - z.lastShot > 1500) { z.lastShot = now; for (let a = -0.35; a <= 0.35; a += 0.35) enemyBullets.push({ x: z.x, y: z.y, angle: ang + a }); }
       if (minDist < z.radius + 14) {
-        if (z.type === 'bomber') { io.emit('boom', { x: z.x, y: z.y }); if (!nearest.god) nearest.hp -= 35; z.hp = 0; }
-        else if (!nearest.god) nearest.hp -= (z.type === 'boss' ? 1.2 : 0.45) * (1 + (curPart - 1) * 0.2);
+        if (z.type === 'bomber') { io.emit('boom', { x: z.x, y: z.y }); if (!nearest.god && now > (nearest.reviveBuffUntil || 0)) nearest.hp -= 35; z.hp = 0; }
+        else if (!nearest.god && now > (nearest.reviveBuffUntil || 0)) nearest.hp -= (z.type === 'boss' ? 1.2 : 0.45) * (1 + (curPart - 1) * 0.2);
         if (nearest.hp <= 0) { nearest.hp = 0; nearest.dead = true; }
       }
     });
@@ -215,7 +215,7 @@ setInterval(() => {
     const eb = enemyBullets[i]; eb.x += Math.cos(eb.angle) * 7; eb.y += Math.sin(eb.angle) * 7;
     if (eb.x < 0 || eb.x > 800 || eb.y < 0 || eb.y > 600 || hitWall(eb.x, eb.y, 6)) { enemyBullets.splice(i, 1); continue; }
     let hit = false;
-    Object.values(players).forEach(p => { if (p.mode === 'coop' && !p.dead && Math.hypot(eb.x - p.x, eb.y - p.y) < 18) { if (!p.god) p.hp -= 10 + curPart * 2; hit = true; if (p.hp <= 0) { p.hp = 0; p.dead = true; } } });
+    Object.values(players).forEach(p => { if (p.mode === 'coop' && !p.dead && Math.hypot(eb.x - p.x, eb.y - p.y) < 18) { if (!p.god && now > (p.reviveBuffUntil || 0)) p.hp -= 10 + curPart * 2; hit = true; if (p.hp <= 0) { p.hp = 0; p.dead = true; } } });
     if (hit) enemyBullets.splice(i, 1);
   }
   const coopList = Object.values(players).filter(p => p.mode === 'coop' && !p.dead);
@@ -247,8 +247,8 @@ setInterval(() => {
       }
       if (z.type === 'boss' && now - z.lastShot > 1500) { z.lastShot = now; for (let a = -0.35; a <= 0.35; a += 0.35) enemyBullets.push({ x: z.x, y: z.y, angle: ang + a }); }
       if (minDist < z.radius + 14) {
-        if (z.type === 'bomber') { io.emit('boom', { x: z.x, y: z.y }); if (!nearest.god) nearest.hp -= 35; z.hp = 0; }
-        else if (!nearest.god) nearest.hp -= (z.type === 'boss' ? 1.2 : 0.45) * (1 + (curPart - 1) * 0.2);
+        if (z.type === 'bomber') { io.emit('boom', { x: z.x, y: z.y }); if (!nearest.god && now > (nearest.reviveBuffUntil || 0)) nearest.hp -= 35; z.hp = 0; }
+        else if (!nearest.god && now > (nearest.reviveBuffUntil || 0)) nearest.hp -= (z.type === 'boss' ? 1.2 : 0.45) * (1 + (curPart - 1) * 0.2);
         if (nearest.hp <= 0) { nearest.hp = 0; nearest.dead = true; }
       }
     });
@@ -270,7 +270,7 @@ io.on('connection', (socket) => {
     players[socket.id] = {
       id: socket.id, name: cleanName, mode: mode || 'coop', dead: false, x: mode === 'solo' ? (Object.keys(players).length % 2 === 0 ? 100 : 700) : 400, y: 300,
       angle: 0, hp: 100, maxHp: 100, speed: 5, gold: saved ? saved.gold : 0, kills: saved ? saved.kills : 0, medkits: saved ? (saved.medkits ?? 1) : 1,
-      gunLv: saved ? (saved.gunLv || 1) : 1, part: curPart, chapter, stage, maxUnlockedPart: maxPart, soloWins: 0, reviveCount: 0,
+      gunLv: saved ? (saved.gunLv || 1) : 1, part: curPart, chapter, stage, maxUnlockedPart: maxPart, soloWins: 0, reviveCount: 0, reviveBuffUntil: 0,
       weapon: 1, owned: (saved && saved.owned) ? saved.owned : new Array(1), lastShot: 0,
       color: '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0')
     };
@@ -291,6 +291,7 @@ io.on('connection', (socket) => {
     p.hp = p.maxHp || 100;
     p.x = 400;
     p.y = 300;
+    p.reviveBuffUntil = Date.now() + 10000;
     savePlayerProgress(p);
   });
   socket.on('admin-cmd', ({ pass, cmd, prt, chap, stg }) => {
@@ -308,9 +309,18 @@ io.on('connection', (socket) => {
   socket.on('buy-medkit', () => { const p = players[socket.id]; if (p && p.gold >= 40) { p.gold -= 40; p.medkits = (p.medkits || 0) + 1; savePlayerProgress(p); } });
   socket.on('place-turret', () => { const p = players[socket.id]; if (p && p.mode === 'coop' && p.gold >= 80) { p.gold -= 80; turrets.push({ x: p.x, y: p.y, owner: socket.id, created: Date.now(), lastShot: 0 }); savePlayerProgress(p); } });
   socket.on('use-medkit', () => { const p = players[socket.id]; if (p && p.medkits > 0 && p.hp < p.maxHp) { p.medkits--; p.hp = Math.min(p.maxHp, p.hp + 40); savePlayerProgress(p); } });
-  socket.on('shoot', (angle) => {
-    const p = players[socket.id]; if (!p || p.dead) return; const now = Date.now(), cd = { 1: 200, 2: 500, 3: 90, 4: 600, 5: 420 }; if (now - p.lastShot < cd[p.weapon]) return; p.lastShot = now;
-    const bonus = 1 + (p.gunLv - 1) * 0.25, bx = p.x + Math.cos(angle) * 22, by = p.y + Math.sin(angle) * 22;
+    socket.on('shoot', (angle) => {
+    const p = players[socket.id]; if (!p || p.dead) return; const now = Date.now();
+    const isMinigun = now < (p.reviveBuffUntil || 0);
+    const cd = isMinigun ? 55 : ({ 1: 200, 2: 500, 3: 90, 4: 600, 5: 420 }[p.weapon] || 200);
+    if (now - p.lastShot < cd) return; p.lastShot = now;
+    const bonus = 1 + (p.gunLv - 1) * 0.25, bx = p.x + Math.cos(angle) * 24, by = p.y + Math.sin(angle) * 24;
+    if (isMinigun) {
+      for (let a = -0.14; a <= 0.14; a += 0.14) {
+        bullets.push({ x: bx, y: by, angle: angle + a + (Math.random() - 0.5) * 0.06, owner: socket.id, dmg: 2.6 * bonus, mode: p.mode });
+      }
+      return;
+    }
     if (p.weapon === 1) bullets.push({ x: bx, y: by, angle, owner: socket.id, dmg: 1.8 * bonus, mode: p.mode });
     else if (p.weapon === 2) { for (let a = -0.24; a <= 0.24; a += 0.12) bullets.push({ x: bx, y: by, angle: angle + a, owner: socket.id, dmg: 2.2 * bonus, mode: p.mode }); }
     else if (p.weapon === 3) bullets.push({ x: bx, y: by, angle: angle + (Math.random() - 0.5) * 0.08, owner: socket.id, dmg: 2.0 * bonus, mode: p.mode });
@@ -320,5 +330,6 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => { if (players[socket.id]) savePlayerProgress(players[socket.id]); delete players[socket.id]; });
 });
 server.listen(process.env.PORT || 3002, () => console.log('ZOMBIE SHOOTER 4 PHAN DANG CHAY TAI http://localhost:3002'));
+
 
 
