@@ -53,7 +53,7 @@ function spawnEnemy() {
   if (zombies.length >= 24) return;
   const side = Math.floor(Math.random() * 4);
   let x = Math.random() * 800, y = Math.random() * 600;
-  if (side === 0) y = -20; else if (side === 1) x = 820; else if (side === 2) y = 620; else x = -20;
+  if (side === 0) y = 20; else if (side === 1) x = 780; else if (side === 2) y = 520; else x = 20;
   const r = Math.random();
   let type = curPart >= 3 ? 'mutant' : (curPart === 2 ? 'cyborg' : 'normal');
   let radius = curPart >= 3 ? 17 : 15;
@@ -83,7 +83,7 @@ function nextStage() {
     curPart++; chapter = 1; stage = 1;
     Object.values(players).forEach(p => { if (p.mode === 'coop') p.maxUnlockedPart = Math.max(p.maxUnlockedPart || 1, curPart); });
   } else { chapter = 1; stage = 1; }
-  Object.values(players).forEach(p => { if (p.mode === 'coop') { p.part = curPart; p.chapter = chapter; p.stage = stage; savePlayerProgress(p); } });
+  Object.values(players).forEach(p => { if (p.mode === 'coop') { p.part = curPart; p.chapter = chapter; p.stage = stage; p.reviveCount = 0; savePlayerProgress(p); } });
 }
 setInterval(() => {
   const now = Date.now();
@@ -147,7 +147,19 @@ setInterval(() => {
       }
       z.angle = ang;
       if (z.type === 'gunner' && minDist < 260) { if (now - z.lastShot > 1900) { z.lastShot = now; enemyBullets.push({ x: z.x, y: z.y, angle: ang }); } }
-      else { const nx = z.x + Math.cos(ang) * z.speed, ny = z.y + Math.sin(ang) * z.speed; if (!hitWall(nx, ny, z.radius * 0.7) && nx > 15 && nx < 785 && ny > 15 && ny < 585) { z.x = nx; z.y = ny; } else { z.wanderAng = Math.random() * Math.PI * 2; } }
+            else {
+        const nx = z.x + Math.cos(ang) * z.speed, ny = z.y + Math.sin(ang) * z.speed;
+        if (!hitWall(nx, ny, z.radius * 0.7) && nx >= 15 && nx <= 785 && ny >= 15 && ny <= 525) {
+          z.x = nx; z.y = ny;
+        } else {
+          // Tự động trượt ngang hoặc dọc để lách qua cột tường
+          const sx = z.x + Math.cos(ang) * z.speed;
+          const sy = z.y + Math.sin(ang) * z.speed;
+          if (!hitWall(sx, z.y, z.radius * 0.7) && sx >= 15 && sx <= 785) z.x = sx;
+          else if (!hitWall(z.x, sy, z.radius * 0.7) && sy >= 15 && sy <= 525) z.y = sy;
+          else z.wanderAng = Math.random() * Math.PI * 2;
+        }
+      }
       if (z.type === 'boss' && now - z.lastShot > 1500) { z.lastShot = now; for (let a = -0.35; a <= 0.35; a += 0.35) enemyBullets.push({ x: z.x, y: z.y, angle: ang + a }); }
       if (minDist < z.radius + 14) {
         if (z.type === 'bomber') { io.emit('boom', { x: z.x, y: z.y }); if (!nearest.god) nearest.hp -= 35; z.hp = 0; }
@@ -220,7 +232,19 @@ setInterval(() => {
       }
       z.angle = ang;
       if (z.type === 'gunner' && minDist < 260) { if (now - z.lastShot > 1900) { z.lastShot = now; enemyBullets.push({ x: z.x, y: z.y, angle: ang }); } }
-      else { const nx = z.x + Math.cos(ang) * z.speed, ny = z.y + Math.sin(ang) * z.speed; if (!hitWall(nx, ny, z.radius * 0.7) && nx > 15 && nx < 785 && ny > 15 && ny < 585) { z.x = nx; z.y = ny; } else { z.wanderAng = Math.random() * Math.PI * 2; } }
+            else {
+        const nx = z.x + Math.cos(ang) * z.speed, ny = z.y + Math.sin(ang) * z.speed;
+        if (!hitWall(nx, ny, z.radius * 0.7) && nx >= 15 && nx <= 785 && ny >= 15 && ny <= 525) {
+          z.x = nx; z.y = ny;
+        } else {
+          // Tự động trượt ngang hoặc dọc để lách qua cột tường
+          const sx = z.x + Math.cos(ang) * z.speed;
+          const sy = z.y + Math.sin(ang) * z.speed;
+          if (!hitWall(sx, z.y, z.radius * 0.7) && sx >= 15 && sx <= 785) z.x = sx;
+          else if (!hitWall(z.x, sy, z.radius * 0.7) && sy >= 15 && sy <= 525) z.y = sy;
+          else z.wanderAng = Math.random() * Math.PI * 2;
+        }
+      }
       if (z.type === 'boss' && now - z.lastShot > 1500) { z.lastShot = now; for (let a = -0.35; a <= 0.35; a += 0.35) enemyBullets.push({ x: z.x, y: z.y, angle: ang + a }); }
       if (minDist < z.radius + 14) {
         if (z.type === 'bomber') { io.emit('boom', { x: z.x, y: z.y }); if (!nearest.god) nearest.hp -= 35; z.hp = 0; }
@@ -246,14 +270,29 @@ io.on('connection', (socket) => {
     players[socket.id] = {
       id: socket.id, name: cleanName, mode: mode || 'coop', dead: false, x: mode === 'solo' ? (Object.keys(players).length % 2 === 0 ? 100 : 700) : 400, y: 300,
       angle: 0, hp: 100, maxHp: 100, speed: 5, gold: saved ? saved.gold : 0, kills: saved ? saved.kills : 0, medkits: saved ? (saved.medkits ?? 1) : 1,
-      gunLv: saved ? (saved.gunLv || 1) : 1, part: curPart, chapter, stage, maxUnlockedPart: maxPart, soloWins: 0,
+      gunLv: saved ? (saved.gunLv || 1) : 1, part: curPart, chapter, stage, maxUnlockedPart: maxPart, soloWins: 0, reviveCount: 0,
       weapon: 1, owned: (saved && saved.owned) ? saved.owned : new Array(1), lastShot: 0,
       color: '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0')
     };
     savePlayerProgress(players[socket.id]); socket.emit('join-ok'); io.emit('leaderboard', Object.values(leaderboard));
   });
-  socket.on('reset-progress', () => { const p = players[socket.id]; if (!p) return; chapter = 1; stage = 1; killsInStage = 0; bossSpawned = false; zombies = []; enemyBullets = []; p.chapter = 1; p.stage = 1; p.dead = false; p.hp = 100; p.x = 400; p.y = 300; savePlayerProgress(p); });
-  socket.on('respawn', () => { const p = players[socket.id]; if (p) { p.dead = false; p.hp = p.maxHp || 100; p.x = 400; p.y = 300; } });
+  socket.on('reset-progress', () => { const p = players[socket.id]; if (!p) return; chapter = 1; stage = 1; killsInStage = 0; bossSpawned = false; zombies = []; enemyBullets = []; p.chapter = 1; p.stage = 1; p.reviveCount = 0; p.dead = false; p.hp = 100; p.x = 400; p.y = 300; savePlayerProgress(p); });
+    socket.on('respawn', () => {
+    const p = players[socket.id];
+    if (!p || !p.dead) return;
+    const cost = 100 * Math.pow(2, p.reviveCount || 0);
+    if ((p.gold || 0) < cost) {
+      socket.emit('respawn-fail', `❌ Không đủ vàng! Cần ${cost.toLocaleString()} 💰 để hồi sinh lần này (Bạn chỉ có ${p.gold} 💰).`);
+      return;
+    }
+    p.gold -= cost;
+    p.reviveCount = (p.reviveCount || 0) + 1;
+    p.dead = false;
+    p.hp = p.maxHp || 100;
+    p.x = 400;
+    p.y = 300;
+    savePlayerProgress(p);
+  });
   socket.on('admin-cmd', ({ pass, cmd, prt, chap, stg }) => {
     if (pass !== 'admin123') return; const p = players[socket.id]; if (!p) return;
     if (cmd === 'money') { p.gold = 999999; savePlayerProgress(p); } else if (cmd === 'god') { p.god = !p.god; p.hp = p.maxHp || 100; }
@@ -281,3 +320,5 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => { if (players[socket.id]) savePlayerProgress(players[socket.id]); delete players[socket.id]; });
 });
 server.listen(process.env.PORT || 3002, () => console.log('ZOMBIE SHOOTER 4 PHAN DANG CHAY TAI http://localhost:3002'));
+
+

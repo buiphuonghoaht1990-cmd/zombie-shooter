@@ -70,7 +70,7 @@
   <div id="dead-modal" style="display:none;position:fixed;inset:0;background:rgba(120,0,0,.88);z-index:28;flex-direction:column;justify-content:center;align-items:center;gap:16px">
     <h1 style="font-size:36px;color:#ffd700">💀 BẠN ĐÃ HY SINH!</h1>
     <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
-      <button class="btn-part p1" onclick="socket.emit('respawn')">🔄 Hồi Sinh (Giữ Tiến Trình)</button>
+      <button id="btn-revive" class="btn-part p1" onclick="socket.emit('respawn')">🔄 Hồi Sinh (100 💰)</button>
       <button class="btn-part p4" onclick="socket.emit('reset-progress')">⏪ Chơi Lại Từ Đầu (Màn 1)</button>
       <button class="w-btn" style="padding:12px 20px;font-size:14px;background:#333;color:#fff" onclick="backToLobby()">🏠 Về Sảnh Chờ</button>
     </div>
@@ -123,6 +123,7 @@
     }
 
     socket.on('join-error', (msg) => alert(msg));
+    socket.on('respawn-fail', (msg) => alert(msg));
     socket.on('join-ok', () => {
       document.getElementById('admin-panel').style.display = admPass ? 'flex' : 'none';
       document.getElementById('lobby').style.display = 'none';
@@ -176,6 +177,9 @@
         document.getElementById('my-gold').textContent = me.gold;
         document.getElementById('shop-lv').textContent = me.gunLv || 1;
         document.getElementById('my-medkits').textContent = me.medkits || 0;
+                const nextCost = 100 * Math.pow(2, me.reviveCount || 0);
+        const revBtn = document.getElementById('btn-revive');
+        if (revBtn) revBtn.textContent = `🔄 Hồi Sinh (Giữ Tiến Trình) — ${nextCost.toLocaleString()} 💰`;
         document.getElementById('dead-modal').style.display = me.dead ? 'flex' : 'none';
       }
       draw();
@@ -227,3 +231,4 @@
   </script>
 </body>
 </html>
+
